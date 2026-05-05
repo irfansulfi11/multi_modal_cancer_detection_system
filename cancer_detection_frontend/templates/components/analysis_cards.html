@@ -1,0 +1,336 @@
+<div class="row">
+    <div class="col-lg-8">
+        <div class="result-card print-section">
+            <div class="card-header bg-primary text-white py-3">
+                <h4 class="mb-0">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    Overall Risk Assessment
+                </h4>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="risk-assessment text-center">
+                            <div class="risk-circle" id="riskCircle">
+                                <div class="risk-content">
+                                    <div class="h2 mb-0" id="riskPercentage">--</div>
+                                    <div class="small text-muted">Cancer Risk</div>
+                                </div>
+                            </div>
+                            <h5 class="mt-3 fw-bold" id="riskLevel">Loading...</h5>
+                            <p class="text-muted" id="riskDescription">Analysis in progress...</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <h6 class="fw-bold mb-3">Risk Breakdown</h6>
+                        <div class="mb-3">
+                            <small class="text-muted">Cancer Probability</small>
+                            <div class="probability-bar">
+                                <div class="probability-indicator" id="probabilityIndicator">0%</div>
+                            </div>
+                        </div>
+                        
+                        <div class="row text-center">
+                            <div class="col-6">
+                                <div class="border rounded p-2">
+                                    <div class="h4 text-success mb-1" id="confidenceScore">--</div>
+                                    <small class="text-muted">Confidence</small>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="border rounded p-2">
+                                    <div class="h4 text-info mb-1" id="modalityCount">--</div>
+                                    <small class="text-muted">Modalities</small>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-3">
+                            <h6 class="fw-bold">Analysis Summary</h6>
+                            <ul id="analysisSummary" class="list-unstyled">
+                                <li class="loading-skeleton"></li>
+                                <li class="loading-skeleton"></li>
+                                <li class="loading-skeleton"></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="result-card print-section" id="fusionResults" style="display: none;">
+            <div class="card-header bg-warning text-dark py-3">
+                <h4 class="mb-0">
+                    <i class="fas fa-brain me-2"></i>
+                    Multi-Modal Fusion Analysis
+                </h4>
+            </div>
+            <div class="card-body">
+                <div class="fusion-visualization">
+                    <h6 class="fw-bold mb-3">Intelligent Model Fusion</h6>
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="modality-result" id="bloodResult">
+                                <i class="fas fa-vial fa-2x text-primary mb-2"></i>
+                                <h6 class="fw-bold">Blood Analysis</h6>
+                                <div class="h4 text-primary" id="bloodProbability">--</div>
+                                <small class="text-muted" id="bloodPrediction">Loading...</small>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="modality-result" id="imageResult">
+                                <i class="fas fa-image fa-2x text-success mb-2"></i>
+                                <h6 class="fw-bold">Image Analysis</h6>
+                                <div class="h4 text-success" id="imageProbability">--</div>
+                                <small class="text-muted" id="imagePrediction">Loading...</small>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="modality-result bg-info text-white">
+                                <i class="fas fa-brain fa-2x mb-2"></i>
+                                <h6 class="fw-bold">Fused Result</h6>
+                                <div class="h4" id="fusionProbability">--</div>
+                                <small id="fusionMethod">Loading...</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-3">
+                        <small class="text-muted">
+                            <i class="fas fa-info-circle me-1"></i>
+                            Fusion combines individual model predictions using weighted averaging for enhanced accuracy
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-lg-6" id="bloodResultsSection" style="display: none;">
+                <div class="result-card print-section">
+                    <div class="card-header bg-primary text-white py-3">
+                        <h5 class="mb-0">
+                            <i class="fas fa-vial me-2"></i>
+                            Blood Test Analysis
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <h6 class="fw-bold">Key Findings</h6>
+                            <ul id="bloodFindings" class="list-unstyled">
+                                <li class="loading-skeleton"></li>
+                                <li class="loading-skeleton"></li>
+                            </ul>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <h6 class="fw-bold">Feature Importance</h6>
+                            <canvas id="bloodFeatureChart" class="feature-importance-chart"></canvas>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <h6 class="fw-bold">Abnormal Values</h6>
+                            <div id="abnormalValues" class="small">
+                                <div class="loading-skeleton"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-6" id="imageResultsSection" style="display: none;">
+                <div class="result-card print-section">
+                    <div class="card-header bg-success text-white py-3">
+                        <h5 class="mb-0">
+                            <i class="fas fa-image me-2"></i>
+                            Histopathology Analysis
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <h6 class="fw-bold">Tissue Classification</h6>
+                            <div id="tissueClassification">
+                                <div class="loading-skeleton"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <h6 class="fw-bold">Grad-CAM Visualization</h6>
+                            <div id="gradcamContainer" class="text-center">
+                                <div class="loading-skeleton" style="height: 200px;"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <h6 class="fw-bold">Tissue Quality Assessment</h6>
+                            <div id="tissueQuality">
+                                <div class="loading-skeleton"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="result-card print-section">
+            <div class="card-header bg-info text-white py-3">
+                <h4 class="mb-0">
+                    <i class="fas fa-lightbulb me-2"></i>
+                    Detailed Analysis & Explanations
+                </h4>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6 class="fw-bold mb-3">Clinical Observations</h6>
+                        <ul id="clinicalObservations" class="list-unstyled">
+                            <li class="loading-skeleton mb-2"></li>
+                            <li class="loading-skeleton mb-2"></li>
+                            <li class="loading-skeleton mb-2"></li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h6 class="fw-bold mb-3">Key Insights</h6>
+                        <ul id="keyInsights" class="list-unstyled">
+                            <li class="loading-skeleton mb-2"></li>
+                            <li class="loading-skeleton mb-2"></li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <hr class="my-4">
+                
+                <div class="row">
+                    <div class="col-12">
+                        <h6 class="fw-bold mb-3">Analysis Limitations</h6>
+                        <div class="alert alert-warning">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            <strong>Important:</strong> This AI analysis is designed as a diagnostic support tool. 
+                            Results should always be interpreted by qualified healthcare professionals in conjunction with clinical assessment.
+                        </div>
+                        <ul id="analysisLimitations" class="small text-muted">
+                            <li class="loading-skeleton mb-1"></li>
+                            <li class="loading-skeleton mb-1"></li>
+                            <li class="loading-skeleton mb-1"></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="result-card print-section">
+            <div class="card-header bg-danger text-white py-3">
+                <h5 class="mb-0">
+                    <i class="fas fa-user-md me-2"></i>
+                    Medical Recommendations
+                </h5>
+            </div>
+            <div class="card-body">
+                <div id="recommendationsContent">
+                    <div class="recommendation-card routine" id="primaryRecommendation">
+                        <h6 class="fw-bold mb-2">
+                            <i class="fas fa-star me-1"></i>
+                            Primary Recommendation
+                        </h6>
+                        <div class="loading-skeleton mb-2"></div>
+                        <div class="loading-skeleton"></div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <h6 class="fw-bold mb-2">Follow-up Timeline</h6>
+                        <div class="timeline-item">
+                            <div class="loading-skeleton"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <h6 class="fw-bold mb-2">Additional Actions</h6>
+                        <ul id="additionalActions" class="list-unstyled">
+                            <li class="loading-skeleton mb-2"></li>
+                            <li class="loading-skeleton mb-2"></li>
+                        </ul>
+                    </div>
+                    
+                    <div id="specialistReferral" style="display: none;">
+                        <div class="alert alert-info">
+                            <i class="fas fa-hospital me-2"></i>
+                            <strong>Specialist Referral Recommended</strong>
+                            <p class="mb-0 mt-2 small">Based on the analysis results, consultation with a specialist is advised.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="result-card no-print">
+            <div class="card-header bg-secondary text-white py-3">
+                <h6 class="mb-0">
+                    <i class="fas fa-info me-2"></i>
+                    Analysis Information
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-6 mb-3">
+                        <div class="small text-muted">Analysis Date</div>
+                        <div class="fw-bold" id="analysisDate">--</div>
+                    </div>
+                    <div class="col-6 mb-3">
+                        <div class="small text-muted">Session ID</div>
+                        <div class="fw-bold small" id="sessionIdDisplay">--</div>
+                    </div>
+                    <div class="col-6 mb-3">
+                        <div class="small text-muted">Analysis Mode</div>
+                        <div class="fw-bold" id="analysisMode">--</div>
+                    </div>
+                    <div class="col-6 mb-3">
+                        <div class="small text-muted">Processing Time</div>
+                        <div class="fw-bold" id="processingTime">--</div>
+                    </div>
+                </div>
+                
+                <hr class="my-3">
+                
+                <div class="text-center">
+                    <h6 class="fw-bold mb-2">Model Information</h6>
+                    <div class="row">
+                        <div class="col-12 mb-2">
+                            <div class="small text-muted">Blood Model</div>
+                            <div class="small">Random Forest v1.0</div>
+                        </div>
+                        <div class="col-12 mb-2">
+                            <div class="small text-muted">Image Model</div>
+                            <div class="small">ResNet50 v1.0</div>
+                        </div>
+                        <div class="col-12">
+                            <div class="small text-muted">Fusion Method</div>
+                            <div class="small" id="fusionMethodInfo">Weighted Average</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="result-card no-print">
+            <div class="card-header bg-light py-3">
+                <h6 class="mb-0 text-dark">
+                    <i class="fas fa-tools me-2"></i>
+                    Quick Actions
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <button class="btn btn-primary" onclick="window.print()">
+                        <i class="fas fa-print me-2"></i>
+                        Print Report
+                    </button>
+                    <a href="{{ url_for('upload_page') }}" class="btn btn-success">
+                        <i class="fas fa-plus me-2"></i>
+                        Start New Analysis
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,828 @@
+/* Cancer Detection System - Component-Specific Styles */
+
+/* =================================================================
+   UPLOAD COMPONENTS
+   ================================================================= */
+
+/* File Upload Drag & Drop Zone */
+.upload-zone {
+    border: 3px dashed var(--gray-300);
+    border-radius: var(--border-radius-lg);
+    padding: 3rem 2rem;
+    text-align: center;
+    transition: all var(--transition-normal);
+    cursor: pointer;
+    background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+    position: relative;
+    min-height: 200px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+.upload-zone:hover {
+    border-color: var(--primary-blue);
+    background: linear-gradient(135deg, var(--primary-blue-light) 0%, #ffffff 100%);
+    transform: scale(1.02);
+}
+
+.upload-zone.dragover {
+    border-color: var(--success-green);
+    background: linear-gradient(135deg, #d4edda 0%, #ffffff 100%);
+    transform: scale(1.05);
+}
+
+.upload-zone.uploaded {
+    border-color: var(--success-green);
+    background: linear-gradient(135deg, #d4edda 0%, #f0f8f0 100%);
+}
+
+.upload-zone.error {
+    border-color: var(--danger-red);
+    background: linear-gradient(135deg, #f8d7da 0%, #fff5f5 100%);
+}
+
+.upload-icon {
+    font-size: 3rem;
+    color: var(--gray-600);
+    margin-bottom: var(--spacing-md);
+    transition: color var(--transition-normal);
+}
+
+.upload-zone:hover .upload-icon {
+    color: var(--primary-blue);
+    transform: scale(1.1);
+}
+
+.upload-zone.uploaded .upload-icon {
+    color: var(--success-green);
+}
+
+.upload-zone.error .upload-icon {
+    color: var(--danger-red);
+}
+
+/* File Information Display */
+.file-info {
+    background: var(--primary-blue-light);
+    border-left: 4px solid var(--primary-blue);
+    padding: var(--spacing-md);
+    border-radius: var(--border-radius);
+    margin-top: var(--spacing-md);
+    animation: slideInUp 0.3s ease-out;
+}
+
+.file-info.success {
+    background: #d4edda;
+    border-left-color: var(--success-green);
+}
+
+.file-info.error {
+    background: #f8d7da;
+    border-left-color: var(--danger-red);
+}
+
+.file-info .filename {
+    font-weight: 500;
+    color: var(--gray-800);
+    max-width: 200px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Manual Entry Form */
+.manual-entry-section {
+    background: var(--gray-100);
+    border-radius: var(--border-radius-lg);
+    padding: var(--spacing-lg);
+    margin-top: var(--spacing-lg);
+}
+
+.param-input-group {
+    background: white;
+    border: 2px solid var(--gray-200);
+    border-radius: var(--border-radius);
+    padding: var(--spacing-md);
+    margin-bottom: var(--spacing-md);
+    transition: border-color var(--transition-fast);
+}
+
+.param-input-group:focus-within {
+    border-color: var(--primary-blue);
+    box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+}
+
+.param-label {
+    font-weight: 600;
+    color: var(--gray-800);
+    margin-bottom: var(--spacing-xs);
+    display: flex;
+    align-items: center;
+}
+
+.param-label .info-tooltip {
+    margin-left: var(--spacing-xs);
+    color: var(--gray-600);
+    cursor: help;
+}
+
+/* =================================================================
+   ANALYSIS RESULTS COMPONENTS
+   ================================================================= */
+
+/* Risk Assessment Circle */
+.risk-assessment {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: var(--spacing-xl);
+}
+
+.risk-circle {
+    width: 200px;
+    height: 200px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    margin-bottom: var(--spacing-lg);
+    background: conic-gradient(
+        from 0deg,
+        var(--success-green) 0% 33%,
+        var(--warning-orange) 33% 66%,
+        var(--danger-red) 66% 100%
+    );
+    padding: 8px;
+}
+
+.risk-circle::before {
+    content: '';
+    position: absolute;
+    width: 170px;
+    height: 170px;
+    background: white;
+    border-radius: 50%;
+    z-index: 1;
+}
+
+.risk-content {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+}
+
+.risk-percentage {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: var(--gray-900);
+    margin-bottom: var(--spacing-xs);
+}
+
+.risk-label {
+    font-size: var(--font-size-sm);
+    color: var(--gray-600);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+/* Risk Level Indicators */
+.risk-indicator {
+    padding: var(--spacing-sm) var(--spacing-md);
+    border-radius: var(--border-radius);
+    font-weight: 600;
+    text-align: center;
+    margin-bottom: var(--spacing-md);
+}
+
+.risk-indicator.high {
+    background: linear-gradient(135deg, #f8d7da, #f5c6cb);
+    color: var(--danger-red);
+    border: 2px solid var(--danger-red);
+}
+
+.risk-indicator.moderate {
+    background: linear-gradient(135deg, #fff3cd, #ffeaa7);
+    color: #856404;
+    border: 2px solid var(--warning-orange);
+}
+
+.risk-indicator.low {
+    background: linear-gradient(135deg, #d4edda, #c3e6cb);
+    color: var(--success-green);
+    border: 2px solid var(--success-green);
+}
+
+.risk-indicator.unknown {
+    background: linear-gradient(135deg, #e2e3e5, #d6d8db);
+    color: var(--gray-600);
+    border: 2px solid var(--gray-600);
+}
+
+/* Probability Visualization */
+.probability-bar {
+    height: 30px;
+    border-radius: 15px;
+    background: linear-gradient(90deg, var(--success-green) 0%, var(--warning-orange) 50%, var(--danger-red) 100%);
+    position: relative;
+    margin: var(--spacing-md) 0;
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.probability-indicator {
+    position: absolute;
+    top: -5px;
+    width: 40px;
+    height: 40px;
+    background: white;
+    border: 3px solid var(--gray-800);
+    border-radius: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.75rem;
+    color: var(--gray-800);
+    box-shadow: var(--shadow-md);
+    transition: left var(--transition-normal);
+}
+
+/* Model Results Cards */
+.modality-result {
+    background: linear-gradient(135deg, var(--gray-100), #ffffff);
+    border-radius: var(--border-radius-lg);
+    padding: var(--spacing-lg);
+    text-align: center;
+    border-left: 4px solid var(--primary-blue);
+    transition: all var(--transition-normal);
+    position: relative;
+    overflow: hidden;
+}
+
+.modality-result::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 60px;
+    height: 60px;
+    background: linear-gradient(45deg, transparent 50%, rgba(255, 255, 255, 0.1) 50%);
+    border-radius: 0 0 0 60px;
+}
+
+.modality-result:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lg);
+}
+
+.modality-result.blood {
+    border-left-color: var(--primary-blue);
+}
+
+.modality-result.image {
+    border-left-color: var(--success-green);
+}
+
+.modality-result.fusion {
+    border-left-color: var(--warning-orange);
+    background: linear-gradient(135deg, #fff3cd, #ffffff);
+}
+
+.modality-icon {
+    font-size: 2.5rem;
+    margin-bottom: var(--spacing-md);
+    color: var(--primary-blue);
+}
+
+.modality-result.image .modality-icon {
+    color: var(--success-green);
+}
+
+.modality-result.fusion .modality-icon {
+    color: var(--warning-orange);
+}
+
+.modality-probability {
+    font-size: 2rem;
+    font-weight: 700;
+    margin-bottom: var(--spacing-xs);
+}
+
+.modality-prediction {
+    font-size: var(--font-size-sm);
+    color: var(--gray-600);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+/* =================================================================
+   VISUALIZATION COMPONENTS
+   ================================================================= */
+
+/* Grad-CAM Container */
+.gradcam-container {
+    position: relative;
+    display: inline-block;
+    border-radius: var(--border-radius-lg);
+    overflow: hidden;
+    box-shadow: var(--shadow-lg);
+    margin: var(--spacing-md) 0;
+}
+
+.gradcam-original {
+    width: 100%;
+    height: auto;
+    display: block;
+}
+
+.gradcam-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0.6;
+    mix-blend-mode: multiply;
+    transition: opacity var(--transition-normal);
+}
+
+.gradcam-container:hover .gradcam-overlay {
+    opacity: 0.8;
+}
+
+.gradcam-legend {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: var(--spacing-sm);
+    background: rgba(255, 255, 255, 0.95);
+    font-size: var(--font-size-sm);
+    font-weight: 500;
+}
+
+.gradcam-legend-item {
+    display: flex;
+    align-items: center;
+}
+
+.gradcam-legend-color {
+    width: 12px;
+    height: 12px;
+    border-radius: 2px;
+    margin-right: var(--spacing-xs);
+}
+
+/* Feature Importance Charts */
+.feature-chart-container {
+    background: white;
+    border-radius: var(--border-radius);
+    padding: var(--spacing-lg);
+    margin-bottom: var(--spacing-lg);
+    box-shadow: var(--shadow-sm);
+}
+
+.feature-importance-bar {
+    display: flex;
+    align-items: center;
+    margin-bottom: var(--spacing-sm);
+    padding: var(--spacing-xs) 0;
+}
+
+.feature-name {
+    flex: 0 0 120px;
+    font-size: var(--font-size-sm);
+    font-weight: 500;
+    color: var(--gray-700);
+}
+
+.feature-bar {
+    flex: 1;
+    height: 20px;
+    background: var(--gray-200);
+    border-radius: 10px;
+    margin: 0 var(--spacing-sm);
+    position: relative;
+    overflow: hidden;
+}
+
+.feature-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--primary-blue), var(--primary-blue-dark));
+    border-radius: 10px;
+    transition: width var(--transition-normal);
+}
+
+.feature-value {
+    flex: 0 0 50px;
+    text-align: right;
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+    color: var(--gray-800);
+}
+
+/* =================================================================
+   MEDICAL RECOMMENDATIONS COMPONENTS
+   ================================================================= */
+
+/* Recommendation Cards */
+.recommendation-card {
+    border-left: 4px solid;
+    padding: var(--spacing-lg);
+    margin-bottom: var(--spacing-md);
+    border-radius: var(--border-radius);
+    background: white;
+    box-shadow: var(--shadow-sm);
+    transition: all var(--transition-normal);
+}
+
+.recommendation-card:hover {
+    box-shadow: var(--shadow-md);
+    transform: translateY(-1px);
+}
+
+.recommendation-card.urgent {
+    border-left-color: var(--danger-red);
+    background: linear-gradient(135deg, #fff5f5, #ffffff);
+}
+
+.recommendation-card.high-priority {
+    border-left-color: var(--warning-orange);
+    background: linear-gradient(135deg, #fffbf0, #ffffff);
+}
+
+.recommendation-card.standard {
+    border-left-color: var(--primary-blue);
+    background: linear-gradient(135deg, #f0f8ff, #ffffff);
+}
+
+.recommendation-card.routine {
+    border-left-color: var(--success-green);
+    background: linear-gradient(135deg, #f0fff4, #ffffff);
+}
+
+.recommendation-header {
+    display: flex;
+    align-items: center;
+    margin-bottom: var(--spacing-md);
+}
+
+.recommendation-icon {
+    font-size: 1.5rem;
+    margin-right: var(--spacing-sm);
+}
+
+.recommendation-title {
+    font-weight: 600;
+    font-size: var(--font-size-lg);
+    margin: 0;
+}
+
+.recommendation-urgency {
+    margin-left: auto;
+    padding: var(--spacing-xs) var(--spacing-sm);
+    border-radius: var(--border-radius);
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+/* Timeline Component */
+.timeline {
+    position: relative;
+    padding-left: var(--spacing-xl);
+}
+
+.timeline::before {
+    content: '';
+    position: absolute;
+    left: 15px;
+    top: 0;
+    height: 100%;
+    width: 2px;
+    background: var(--gray-300);
+}
+
+.timeline-item {
+    position: relative;
+    padding-bottom: var(--spacing-lg);
+}
+
+.timeline-item::before {
+    content: '';
+    position: absolute;
+    left: -8px;
+    top: 5px;
+    width: 12px;
+    height: 12px;
+    background: var(--primary-blue);
+    border-radius: 50%;
+    border: 2px solid white;
+    box-shadow: 0 0 0 2px var(--primary-blue);
+}
+
+.timeline-item.completed::before {
+    background: var(--success-green);
+    box-shadow: 0 0 0 2px var(--success-green);
+}
+
+.timeline-content {
+    background: white;
+    padding: var(--spacing-md);
+    border-radius: var(--border-radius);
+    box-shadow: var(--shadow-sm);
+    margin-left: var(--spacing-md);
+}
+
+.timeline-date {
+    font-size: var(--font-size-sm);
+    color: var(--gray-600);
+    font-weight: 500;
+    margin-bottom: var(--spacing-xs);
+}
+
+/* =================================================================
+   ANALYSIS PROGRESS COMPONENTS
+   ================================================================= */
+
+/* Step Indicator */
+.step-indicator {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: var(--spacing-xl);
+    padding: 0 var(--spacing-md);
+}
+
+.step {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--gray-300);
+    color: var(--gray-600);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    position: relative;
+    margin: 0 var(--spacing-md);
+    transition: all var(--transition-normal);
+}
+
+.step.active {
+    background: var(--primary-blue);
+    color: white;
+    transform: scale(1.1);
+    box-shadow: 0 0 0 4px rgba(0, 123, 255, 0.2);
+}
+
+.step.completed {
+    background: var(--success-green);
+    color: white;
+}
+
+.step::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 100%;
+    width: 2rem;
+    height: 2px;
+    background: var(--gray-300);
+    transform: translateY(-50%);
+    z-index: -1;
+}
+
+.step:last-child::after {
+    display: none;
+}
+
+.step.completed::after {
+    background: var(--success-green);
+}
+
+.step.active::after {
+    background: linear-gradient(90deg, var(--primary-blue), var(--gray-300));
+}
+
+/* Analysis Step Status */
+.analysis-step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: var(--spacing-md);
+    transition: all var(--transition-normal);
+}
+
+.analysis-step.active i {
+    color: var(--primary-blue);
+    animation: pulse 2s infinite;
+}
+
+.analysis-step.completed i {
+    color: var(--success-green);
+}
+
+.analysis-step.error i {
+    color: var(--danger-red);
+}
+
+/* =================================================================
+   MODAL & OVERLAY COMPONENTS
+   ================================================================= */
+
+/* Image Preview Modal */
+.image-preview-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.9);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10000;
+    opacity: 0;
+    transition: opacity var(--transition-normal);
+}
+
+.image-preview-modal.show {
+    opacity: 1;
+}
+
+.image-preview-content {
+    max-width: 90%;
+    max-height: 90%;
+    position: relative;
+}
+
+.image-preview-content img {
+    width: 100%;
+    height: auto;
+    border-radius: var(--border-radius-lg);
+}
+
+.image-preview-close {
+    position: absolute;
+    top: -40px;
+    right: -40px;
+    background: white;
+    color: var(--gray-800);
+    border: none;
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    font-size: 1.5rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* =================================================================
+   RESPONSIVE COMPONENT ADJUSTMENTS
+   ================================================================= */
+
+@media (max-width: 768px) {
+    .risk-circle {
+        width: 150px;
+        height: 150px;
+    }
+    
+    .risk-circle::before {
+        width: 120px;
+        height: 120px;
+    }
+    
+    .risk-percentage {
+        font-size: 2rem;
+    }
+    
+    .step-indicator {
+        flex-wrap: wrap;
+        gap: var(--spacing-sm);
+    }
+    
+    .step {
+        margin: var(--spacing-xs);
+    }
+    
+    .step::after {
+        display: none;
+    }
+    
+    .upload-zone {
+        padding: 2rem 1rem;
+        min-height: 150px;
+    }
+    
+    .upload-icon {
+        font-size: 2rem;
+    }
+    
+    .modality-result {
+        margin-bottom: var(--spacing-md);
+    }
+    
+    .timeline {
+        padding-left: var(--spacing-lg);
+    }
+    
+    .timeline-content {
+        margin-left: var(--spacing-sm);
+    }
+}
+
+@media (max-width: 480px) {
+    .feature-name {
+        flex: 0 0 80px;
+        font-size: 0.75rem;
+    }
+    
+    .feature-value {
+        flex: 0 0 35px;
+        font-size: 0.75rem;
+    }
+    
+    .recommendation-card {
+        padding: var(--spacing-md);
+    }
+    
+    .recommendation-header {
+        flex-direction: column;
+        align-items: flex-start;
+        text-align: left;
+    }
+    
+    .recommendation-urgency {
+        margin-left: 0;
+        margin-top: var(--spacing-xs);
+        align-self: flex-start;
+    }
+}
+
+/* =================================================================
+   ANIMATION KEYFRAMES
+   ================================================================= */
+
+@keyframes slideInUp {
+    from {
+        transform: translateY(20px);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+@keyframes pulse {
+    0% {
+        transform: scale(1);
+        opacity: 1;
+    }
+    50% {
+        transform: scale(1.1);
+        opacity: 0.7;
+    }
+    100% {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+@keyframes fadeInScale {
+    from {
+        transform: scale(0.9);
+        opacity: 0;
+    }
+    to {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+/* Apply animations to appropriate elements */
+.modality-result {
+    animation: fadeInScale 0.4s ease-out;
+}
+
+.recommendation-card {
+    animation: slideInUp 0.3s ease-out;
+}
+
+.timeline-item {
+    animation: slideInUp 0.3s ease-out;
+}
+
+/* Stagger animations for multiple items */
+.modality-result:nth-child(1) { animation-delay: 0.1s; }
+.modality-result:nth-child(2) { animation-delay: 0.2s; }
+.modality-result:nth-child(3) { animation-delay: 0.3s; }
+
+.recommendation-card:nth-child(1) { animation-delay: 0.1s; }
+.recommendation-card:nth-child(2) { animation-delay: 0.2s; }
+.recommendation-card:nth-child(3) { animation-delay: 0.3s; }

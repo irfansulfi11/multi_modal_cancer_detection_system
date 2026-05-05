@@ -1,0 +1,407 @@
+{% extends "base.html" %}
+
+{% block title %}Home - Cancer Detection System{% endblock %}
+
+{% block extra_head %}
+<style>
+    .hero-section {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 100px 0;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .hero-section::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 100" fill="white" opacity="0.1"><path d="M0,50 Q250,0 500,50 T1000,50 V100 H0 V50"></path></svg>') repeat-x bottom;
+        pointer-events: none;
+    }
+    
+    .feature-card {
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        border: none;
+        height: 100%;
+    }
+    
+    .feature-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 15px 40px rgba(0,0,0,0.1);
+    }
+    
+    .feature-icon {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2rem;
+        margin: 0 auto 1rem;
+    }
+    
+    .stats-card {
+        background: linear-gradient(45deg, #f8f9fa, #e9ecef);
+        border: none;
+        transition: all 0.3s ease;
+    }
+    
+    .stats-card:hover {
+        transform: scale(1.05);
+    }
+    
+    .process-step {
+        position: relative;
+        padding: 2rem;
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        margin-bottom: 2rem;
+        transition: all 0.3s ease;
+    }
+    
+    .process-step:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+    }
+    
+    .process-number {
+        position: absolute;
+        top: -20px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 40px;
+        height: 40px;
+        background: linear-gradient(45deg, #007bff, #0056b3);
+        color: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        font-size: 1.2rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<section class="hero-section text-center">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <h1 class="display-4 fw-bold mb-4">
+                    <i class="fas fa-microscope me-3"></i>
+                    Multi-Modal Cancer Detection System
+                </h1>
+                <p class="lead mb-4 text-white" style="text-shadow: 1px 1px 4px rgba(0,0,0,0.6);">
+                    Advanced AI-powered cancer screening combining blood test analysis with histopathology image evaluation 
+                    for comprehensive, accurate, and explainable diagnostic support.
+                </p>
+
+                <div class="d-flex justify-content-center gap-3 flex-wrap">
+                    <a href="{{ url_for('upload_page') }}" class="btn btn-light btn-lg px-4 py-2">
+                        <i class="fas fa-play me-2"></i>
+                        Start Analysis
+                    </a>
+                    <button class="btn btn-outline-light btn-lg px-4 py-2" onclick="scrollToSection('#about')">
+                        <i class="fas fa-info-circle me-2"></i>
+                        Learn More
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="py-5" id="features">
+    <div class="container">
+        <div class="row mb-5">
+            <div class="col-12 text-center">
+                <h2 class="display-6 fw-bold text-primary mb-3">Cutting-Edge Features</h2>
+                <p class="lead text-muted">Our system combines multiple AI technologies for comprehensive cancer detection</p>
+            </div>
+        </div>
+        
+        <div class="row g-4">
+            <div class="col-lg-4 col-md-6">
+                <div class="card feature-card h-100">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon bg-primary text-white">
+                            <i class="fas fa-vial"></i>
+                        </div>
+                        <h5 class="card-title fw-bold">Blood Test Analysis</h5>
+                        <p class="card-text">
+                            Automated PDF processing and analysis of blood parameters including CBC, tumor markers, 
+                            and advanced biomarkers with SHAP-based explanations.
+                        </p>
+                        <ul class="list-unstyled text-start mt-3">
+                            <li><i class="fas fa-check text-success me-2"></i>Automatic PDF extraction</li>
+                            <li><i class="fas fa-check text-success me-2"></i>CBC and tumor markers</li>
+                            <li><i class="fas fa-check text-success me-2"></i>Feature importance analysis</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-4 col-md-6">
+                <div class="card feature-card h-100">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon bg-success text-white">
+                            <i class="fas fa-image"></i>
+                        </div>
+                        <h5 class="card-title fw-bold">Histopathology Analysis</h5>
+                        <p class="card-text">
+                            Deep learning analysis of histopathology images using ResNet50 with tissue characterization 
+                            and quality assessment for reliable diagnostics.
+                        </p>
+                        <ul class="list-unstyled text-start mt-3">
+                            <li><i class="fas fa-check text-success me-2"></i>ResNet50 deep learning</li>
+                            <li><i class="fas fa-check text-success me-2"></i>Tissue quality analysis</li>
+                            <li><i class="fas fa-check text-success me-2"></i>H&E staining assessment</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-4 col-md-6">
+                <div class="card feature-card h-100">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon bg-warning text-white">
+                            <i class="fas fa-brain"></i>
+                        </div>
+                        <h5 class="card-title fw-bold">Multi-Modal Fusion</h5>
+                        <p class="card-text">
+                            Intelligent fusion of blood and image analysis results with weighted averaging, 
+                            agreement assessment, and comprehensive risk stratification.
+                        </p>
+                        <ul class="list-unstyled text-start mt-3">
+                            <li><i class="fas fa-check text-success me-2"></i>Weighted model fusion</li>
+                            <li><i class="fas fa-check text-success me-2"></i>Agreement analysis</li>
+                            <li><i class="fas fa-check text-success me-2"></i>Risk stratification</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-4 col-md-6">
+                <div class="card feature-card h-100">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon bg-info text-white">
+                            <i class="fas fa-eye"></i>
+                        </div>
+                        <h5 class="card-title fw-bold">Explainable AI</h5>
+                        <p class="card-text">
+                            Grad-CAM visualizations and SHAP feature importance provide transparent, 
+                            interpretable results for clinical decision support.
+                        </p>
+                        <ul class="list-unstyled text-start mt-3">
+                            <li><i class="fas fa-check text-success me-2"></i>Grad-CAM heatmaps</li>
+                            <li><i class="fas fa-check text-success me-2"></i>SHAP explanations</li>
+                            <li><i class="fas fa-check text-success me-2"></i>Clinical interpretations</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-4 col-md-6">
+                <div class="card feature-card h-100">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon bg-danger text-white">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <h5 class="card-title fw-bold">Clinical Integration</h5>
+                        <p class="card-text">
+                            Professional medical recommendations, diagnostic pathways, and structured 
+                            reporting designed for healthcare provider integration.
+                        </p>
+                        <ul class="list-unstyled text-start mt-3">
+                            <li><i class="fas fa-check text-success me-2"></i>Clinical recommendations</li>
+                            <li><i class="fas fa-check text-success me-2"></i>Diagnostic pathways</li>
+                            <li><i class="fas fa-check text-success me-2"></i>Professional reporting</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-4 col-md-6">
+                <div class="card feature-card h-100">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon bg-secondary text-white">
+                            <i class="fas fa-shield-alt"></i>
+                        </div>
+                        <h5 class="card-title fw-bold">Security & Privacy</h5>
+                        <p class="card-text">
+                            HIPAA-aware design with secure file handling, session-based processing, 
+                            and automatic data cleanup for patient privacy protection.
+                        </p>
+                        <ul class="list-unstyled text-start mt-3">
+                            <li><i class="fas fa-check text-success me-2"></i>Secure file processing</li>
+                            <li><i class="fas fa-check text-success me-2"></i>Session-based tracking</li>
+                            <li><i class="fas fa-check text-success me-2"></i>Automatic cleanup</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="py-5 bg-light" id="methodology">
+    <div class="container">
+        <div class="row mb-5">
+            <div class="col-12 text-center">
+                <h2 class="display-6 fw-bold text-primary mb-3">How It Works</h2>
+                <p class="lead text-muted">Our sophisticated AI pipeline processes your data through multiple stages</p>
+            </div>
+        </div>
+        
+        <div class="row">
+            <div class="col-lg-3 col-md-6">
+                <div class="process-step text-center">
+                    <div class="process-number">1</div>
+                    <i class="fas fa-upload fa-3x text-primary mb-3"></i>
+                    <h5 class="fw-bold">Data Upload</h5>
+                    <p class="text-muted">
+                        Upload blood test PDF reports and/or histopathology images. 
+                        Our system automatically validates and preprocesses your data.
+                    </p>
+                </div>
+            </div>
+            
+            <div class="col-lg-3 col-md-6">
+                <div class="process-step text-center">
+                    <div class="process-number">2</div>
+                    <i class="fas fa-cogs fa-3x text-success mb-3"></i>
+                    <h5 class="fw-bold">AI Analysis</h5>
+                    <p class="text-muted">
+                        Individual AI models analyze each data modality using advanced 
+                        machine learning techniques trained on medical datasets.
+                    </p>
+                </div>
+            </div>
+            
+            <div class="col-lg-3 col-md-6">
+                <div class="process-step text-center">
+                    <div class="process-number">3</div>
+                    <i class="fas fa-project-diagram fa-3x text-warning mb-3"></i>
+                    <h5 class="fw-bold">Multi-Modal Fusion</h5>
+                    <p class="text-muted">
+                        Results from different modalities are intelligently combined 
+                        using weighted fusion for enhanced accuracy and reliability.
+                    </p>
+                </div>
+            </div>
+            
+            <div class="col-lg-3 col-md-6">
+                <div class="process-step text-center">
+                    <div class="process-number">4</div>
+                    <i class="fas fa-file-medical fa-3x text-info mb-3"></i>
+                    <h5 class="fw-bold">Clinical Report</h5>
+                    <p class="text-muted">
+                        Comprehensive clinical report with risk assessment, 
+                        recommendations, and explainable AI visualizations.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="py-5">
+    <div class="container">
+        <div class="row mb-5">
+            <div class="col-12 text-center">
+                <h2 class="display-6 fw-bold text-primary mb-3">System Capabilities</h2>
+                <p class="lead text-muted">Advanced AI technology with proven performance</p>
+            </div>
+        </div>
+        
+        <div class="row g-4">
+            <div class="col-lg-3 col-md-6">
+                <div class="card stats-card text-center p-4">
+                    <div class="card-body">
+                        <i class="fas fa-microscope fa-3x text-primary mb-3"></i>
+                        <h3 class="fw-bold text-primary">2</h3>
+                        <h6 class="text-muted">Analysis Modalities</h6>
+                        <p class="small text-muted">Blood tests & histopathology images</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-3 col-md-6">
+                <div class="card stats-card text-center p-4">
+                    <div class="card-body">
+                        <i class="fas fa-brain fa-3x text-success mb-3"></i>
+                        <h3 class="fw-bold text-success">3</h3>
+                        <h6 class="text-muted">AI Models</h6>
+                        <p class="small text-muted">Blood, image & fusion models</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-3 col-md-6">
+                <div class="card stats-card text-center p-4">
+                    <div class="card-body">
+                        <i class="fas fa-chart-bar fa-3x text-warning mb-3"></i>
+                        <h3 class="fw-bold text-warning">87%</h3>
+                        <h6 class="text-muted">Model Accuracy</h6>
+                        <p class="small text-muted">Validated on public datasets</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-3 col-md-6">
+                <div class="card stats-card text-center p-4">
+                    <div class="card-body">
+                        <i class="fas fa-lock fa-3x text-secondary mb-3"></i>
+                        <h3 class="fw-bold text-secondary">HIPAA</h3>
+                        <h6 class="text-muted">Compliant Design</h6>
+                        <p class="small text-muted">Ensures data privacy</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="py-5 bg-light" id="about">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8 text-center">
+                <h2 class="display-6 fw-bold text-primary mb-3">About the System</h2>
+                <p class="lead text-muted">
+                    This platform is a research prototype developed to demonstrate the power of AI in medical diagnostics. 
+                    It is designed to assist healthcare professionals by providing an additional layer of analysis.
+                </p>
+                <div class="alert alert-warning mt-4" id="limitations">
+                    <h5 class="fw-bold mb-2">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        Important Medical Disclaimer
+                    </h5>
+                    <p class="mb-0">
+                        This system is for **research and educational purposes only**. The results generated here should not be considered a medical diagnosis. 
+                        **Always consult with a qualified healthcare professional** for any health-related concerns or before making any medical decisions.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    function scrollToSection(selector) {
+        document.querySelector(selector).scrollIntoView({
+            behavior: 'smooth'
+        });
+    }
+</script>
+{% endblock %}

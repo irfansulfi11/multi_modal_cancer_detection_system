@@ -1,0 +1,930 @@
+{% extends "base.html" %}
+
+{% block title %}Your Analysis Results - Cancer Detection System{% endblock %}
+
+{% block extra_head %}
+<style>
+    :root {
+        --primary-color: #4A90E2;
+        --success-color: #27AE60;
+        --warning-color: #F39C12;
+        --danger-color: #E74C3C;
+        --neutral-color: #95A5A6;
+    }
+
+    body {
+        background: #F8F9FA;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .results-hero {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 2rem 0;
+        margin-bottom: 2rem;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .results-hero::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -20%;
+        width: 500px;
+        height: 500px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 50%;
+        animation: float 6s ease-in-out infinite;
+    }
+
+    @keyframes float {
+        0%, 100% { transform: translateY(0) rotate(0deg); }
+        50% { transform: translateY(-20px) rotate(5deg); }
+    }
+
+    /* Main Result Card */
+    .main-result-card {
+        background: white;
+        border-radius: 20px;
+        padding: 3rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        text-align: center;
+        animation: slideUp 0.6s ease-out;
+    }
+
+    @keyframes slideUp {
+        from { opacity: 0; transform: translateY(30px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .result-status {
+        display: inline-block;
+        padding: 1rem 3rem;
+        border-radius: 50px;
+        font-size: 1.5rem;
+        font-weight: bold;
+        margin-bottom: 1.5rem;
+    }
+
+    .result-status.low-risk {
+        background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+        color: #155724;
+        border: 3px solid #28a745;
+    }
+
+    .result-status.moderate-risk {
+        background: linear-gradient(135deg, #fff3cd 0%, #ffe8a1 100%);
+        color: #856404;
+        border: 3px solid #ffc107;
+    }
+
+    .result-status.high-risk {
+        background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%);
+        color: #721c24;
+        border: 3px solid #dc3545;
+    }
+
+    .main-percentage {
+        font-size: 5rem;
+        font-weight: bold;
+        margin: 1rem 0;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .simple-explanation {
+        font-size: 1.3rem;
+        color: #333;
+        line-height: 1.8;
+        max-width: 800px;
+        margin: 0 auto 2rem;
+    }
+
+    /* Section Cards */
+    .section-card {
+        background: white;
+        border-radius: 20px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        animation: slideUp 0.6s ease-out backwards;
+    }
+
+    .section-card:nth-child(2) { animation-delay: 0.1s; }
+    .section-card:nth-child(3) { animation-delay: 0.2s; }
+
+    .section-header {
+        text-align: center;
+        margin-bottom: 2rem;
+    }
+
+    .section-header h2 {
+        font-size: 2rem;
+        color: #333;
+        margin-bottom: 0.5rem;
+    }
+
+    .section-header p {
+        font-size: 1.1rem;
+        color: #666;
+    }
+
+    /* Grad-CAM Visualization */
+    .gradcam-display {
+        background: #f8f9fa;
+        border-radius: 15px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+    }
+
+    .gradcam-display img {
+        max-width: 100%;
+        height: auto;
+        max-height: 700px;
+        border-radius: 10px;
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+        display: block;
+        margin: 0 auto;
+    }
+
+    .heatmap-legend {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 2rem;
+        margin-top: 1.5rem;
+        padding: 1rem;
+        background: white;
+        border-radius: 10px;
+        flex-wrap: wrap;
+    }
+
+    .legend-item {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .legend-color {
+        width: 40px;
+        height: 20px;
+        border-radius: 5px;
+    }
+
+    .legend-blue { background: linear-gradient(90deg, #0000ff, #00ffff); }
+    .legend-yellow { background: linear-gradient(90deg, #ffff00, #ff8800); }
+    .legend-red { background: linear-gradient(90deg, #ff0000, #8b0000); }
+
+    /* Info Cards */
+    .info-cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 1.5rem;
+        margin-top: 2rem;
+    }
+
+    .info-card {
+        background: white;
+        border-radius: 15px;
+        padding: 2rem;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+        border-left: 5px solid var(--primary-color);
+        transition: transform 0.3s ease;
+    }
+
+    .info-card:hover {
+        transform: translateY(-5px);
+    }
+
+    .info-card h4 {
+        color: var(--primary-color);
+        margin-bottom: 1rem;
+        font-size: 1.2rem;
+    }
+
+    .info-card p, .info-card ul {
+        color: #555;
+        line-height: 1.6;
+        font-size: 1.05rem;
+    }
+
+    /* Fusion Analysis */
+    .fusion-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1.5rem;
+        margin: 2rem 0;
+    }
+
+    .modality-card {
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        border-radius: 15px;
+        padding: 2rem;
+        text-align: center;
+        border: 2px solid #e9ecef;
+        transition: all 0.3s ease;
+    }
+
+    .modality-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+    }
+
+    .modality-card.fusion {
+        background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        color: white;
+        border-color: #00f2fe;
+    }
+
+    .modality-icon {
+        font-size: 3rem;
+        margin-bottom: 1rem;
+    }
+
+    /* Next Steps */
+    .step-card {
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        border-radius: 15px;
+        padding: 2rem;
+        margin-bottom: 1.5rem;
+        border-left: 6px solid var(--primary-color);
+        transition: transform 0.3s ease;
+    }
+
+    .step-card:hover {
+        transform: translateX(10px);
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+    }
+
+    .step-number {
+        background: var(--primary-color);
+        color: white;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        font-size: 1.2rem;
+        margin-right: 1rem;
+    }
+
+    .step-content {
+        display: inline-block;
+        vertical-align: middle;
+        max-width: calc(100% - 60px);
+    }
+
+    .step-title {
+        font-size: 1.3rem;
+        font-weight: 600;
+        color: #333;
+        margin-bottom: 0.5rem;
+    }
+
+    .step-description {
+        color: #666;
+        font-size: 1.05rem;
+        line-height: 1.6;
+    }
+
+    /* Important Notice */
+    .important-notice {
+        background: linear-gradient(135deg, #fff3cd 0%, #ffe8a1 100%);
+        border: 3px solid #ffc107;
+        border-radius: 15px;
+        padding: 2rem;
+        margin: 2rem 0;
+    }
+
+    .important-notice h4 {
+        color: #856404;
+        margin-bottom: 1rem;
+        font-size: 1.4rem;
+    }
+
+    .important-notice p {
+        color: #856404;
+        font-size: 1.1rem;
+        line-height: 1.7;
+        margin-bottom: 0;
+    }
+
+    /* Action Buttons */
+    .action-buttons {
+        display: flex;
+        gap: 1rem;
+        justify-content: center;
+        flex-wrap: wrap;
+        margin-top: 2rem;
+    }
+
+    .btn-action {
+        padding: 1rem 2.5rem;
+        font-size: 1.1rem;
+        font-weight: 600;
+        border-radius: 50px;
+        border: none;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .btn-action:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 6px 25px rgba(0, 0, 0, 0.15);
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+    }
+
+    .btn-secondary {
+        background: white;
+        color: #667eea;
+        border: 2px solid #667eea;
+    }
+
+    /* Details Section */
+    .details-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+        margin-top: 1rem;
+    }
+
+    .detail-item {
+        background: #f8f9fa;
+        padding: 1rem;
+        border-radius: 10px;
+        text-align: center;
+    }
+
+    .detail-label {
+        font-size: 0.9rem;
+        color: #666;
+        margin-bottom: 0.5rem;
+    }
+
+    .detail-value {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: #333;
+    }
+
+    /* Loading States */
+    .loading-skeleton {
+        background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+        background-size: 200% 100%;
+        animation: loading 1.5s infinite;
+        border-radius: 8px;
+        height: 20px;
+    }
+
+    @keyframes loading {
+        0% { background-position: 200% 0; }
+        100% { background-position: -200% 0; }
+    }
+
+    /* Chart Container */
+    .chart-container {
+        position: relative;
+        height: 300px;
+        margin: 1rem 0;
+    }
+
+    /* Print Styles */
+    @media print {
+        .no-print { display: none !important; }
+        .results-hero { background: #667eea; }
+        body { background: white; }
+        .section-card { page-break-inside: avoid; }
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+        .main-percentage { font-size: 3.5rem; }
+        .simple-explanation { font-size: 1.1rem; }
+        .result-status { font-size: 1.2rem; padding: 0.8rem 2rem; }
+        .section-header h2 { font-size: 1.5rem; }
+        .step-card { padding: 1.5rem; }
+        .action-buttons { flex-direction: column; }
+        .btn-action { width: 100%; }
+        .info-cards { grid-template-columns: 1fr; }
+        .fusion-grid { grid-template-columns: 1fr; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="results-hero">
+    <div class="container" style="position: relative; z-index: 1;">
+        <h1 class="text-center mb-2">Your Test Results</h1>
+        <p class="text-center mb-0" style="color: #ffffff;">AI-Powered Comprehensive Analysis</p>
+    </div>
+</div>
+
+<div class="container">
+    <div class="main-result-card">
+        <div class="result-status" id="mainResultStatus">Loading...</div>
+        <div class="main-percentage" id="mainPercentage">--</div>
+        <div class="simple-explanation" id="simpleExplanation">
+            <div class="loading-skeleton" style="margin: 0 auto; width: 80%;"></div>
+        </div>
+        
+        <div class="action-buttons no-print">
+            <button class="btn-action btn-primary" onclick="window.print()">
+                <i class="fas fa-print me-2"></i>Print Report
+            </button>
+            <button class="btn-action btn-secondary" onclick="startNewAnalysis()">
+                <i class="fas fa-plus me-2"></i>New Analysis
+            </button>
+        </div>
+    </div>
+
+    <div class="section-card" id="fusionSection" style="display: none;">
+        <div class="section-header">
+            <h2><i class="fas fa-brain me-2"></i>Multi-Modal AI Analysis</h2>
+            <p>Combined insights from multiple data sources for accurate prediction</p>
+        </div>
+
+        <div class="fusion-grid">
+            <div class="modality-card">
+                <div class="modality-icon text-primary"><i class="fas fa-vial"></i></div>
+                <h5>Blood Analysis</h5>
+                <div class="h3 text-primary" id="bloodProbability">--</div>
+                <small class="text-muted" id="bloodPrediction">Loading...</small>
+            </div>
+
+            <div class="modality-card">
+                <div class="modality-icon text-success"><i class="fas fa-image"></i></div>
+                <h5>Image Analysis</h5>
+                <div class="h3 text-success" id="imageProbability">--</div>
+                <small class="text-muted" id="imagePrediction">Loading...</small>
+            </div>
+
+            <div class="modality-card fusion">
+                <div class="modality-icon"><i class="fas fa-brain"></i></div>
+                <h5>Fused Result</h5>
+                <div class="h3" id="fusionProbability">--</div>
+                <small id="fusionMethod">Loading...</small>
+            </div>
+        </div>
+
+        <div class="alert alert-info mt-3">
+            <i class="fas fa-info-circle me-2"></i>
+            <strong>How it works:</strong> Our AI combines predictions from blood biomarkers and tissue images using intelligent weighted averaging, providing more accurate results than single-source analysis.
+        </div>
+    </div>
+
+    <div class="section-card" id="visualizationSection" style="display: none;">
+        <div class="section-header">
+            <h2><i class="fas fa-microscope me-2"></i>What We Found in Your Tissue Sample</h2>
+            <p>AI-highlighted regions showing areas of interest in your tissue sample</p>
+        </div>
+
+        <div class="gradcam-display">
+            <div id="gradcamContainer">
+                <div class="loading-skeleton" style="height: 600px; max-width: 800px; margin: 0 auto;"></div>
+            </div>
+            
+            <div class="heatmap-legend">
+                <div class="legend-item">
+                    <div class="legend-color legend-blue"></div>
+                    <span><strong>Blue:</strong> Less Important</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color legend-yellow"></div>
+                    <span><strong>Yellow:</strong> Moderately Important</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color legend-red"></div>
+                    <span><strong>Red:</strong> Most Important</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="info-cards">
+            <div class="info-card">
+                <h4><i class="fas fa-search me-2"></i>What We See</h4>
+                <p id="tissueClassification"></p>
+            </div>
+            <div class="info-card">
+                <h4><i class="fas fa-check-circle me-2"></i>Sample Quality</h4>
+                <p id="tissueQuality"></p>
+            </div>
+            <div class="info-card">
+                <h4><i class="fas fa-lightbulb me-2"></i>AI Confidence</h4>
+                <p id="aiConfidence"></p>
+            </div>
+        </div>
+    </div>
+
+    <div class="section-card" id="bloodSection" style="display: none;">
+        <div class="section-header">
+            <h2><i class="fas fa-vial me-2"></i>Your Blood Test Results</h2>
+            <p>Key biomarkers analyzed by our AI system</p>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6">
+                <div class="info-card">
+                    <h4><i class="fas fa-list-ul me-2"></i>Key Findings</h4>
+                    <ul id="bloodFindings" style="margin: 0; padding-left: 1.2rem; list-style: none;">
+                        <li class="loading-skeleton mb-2"></li>
+                        <li class="loading-skeleton"></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="info-card">
+                    <h4><i class="fas fa-exclamation-triangle me-2"></i>Values Outside Normal Range</h4>
+                    <div id="abnormalValues">
+                        <div class="loading-skeleton"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="info-card mt-3">
+            <h4 class="text-center"><i class="fas fa-chart-bar me-2"></i>Biomarker Importance</h4>
+            <p class="text-center text-muted small">Shows which blood markers most influenced the AI's prediction</p>
+            <div class="chart-container">
+                <canvas id="bloodFeatureChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="section-card">
+        <div class="section-header">
+            <h2><i class="fas fa-clipboard-list me-2"></i>Your Next Steps</h2>
+            <p>Important actions to take following this analysis</p>
+        </div>
+        
+        <div id="nextStepsContent">
+            <div class="step-card">
+                <span class="step-number">1</span>
+                <div class="step-content">
+                    <div class="step-title" id="step1Title">Consult Your Doctor</div>
+                    <div class="step-description" id="step1Desc">
+                        <div class="loading-skeleton"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="step-card">
+                <span class="step-number">2</span>
+                <div class="step-content">
+                    <div class="step-title">Follow-Up Timeline</div>
+                    <div class="step-description" id="followUpTimeline">
+                        <div class="loading-skeleton"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="step-card">
+                <span class="step-number">3</span>
+                <div class="step-content">
+                    <div class="step-title">Additional Recommendations</div>
+                    <div class="step-description">
+                        <ul id="additionalActions" style="margin: 0; padding-left: 1.2rem;">
+                            <li class="loading-skeleton mb-2"></li>
+                            <li class="loading-skeleton"></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div id="specialistReferral" style="display: none;">
+                <div class="alert alert-warning">
+                    <i class="fas fa-hospital me-2"></i>
+                    <strong>Specialist Referral Recommended</strong>
+                    <p class="mb-0 mt-2">Based on the analysis, consultation with a specialist is advised for further evaluation.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="important-notice">
+        <h4><i class="fas fa-info-circle me-2"></i>Important: Please Read</h4>
+        <p>
+            This AI analysis is designed to help your doctor make better decisions. It is <strong>NOT</strong> a final diagnosis. 
+            You must discuss these results with your healthcare provider who will consider your complete medical history, 
+            perform additional tests if needed, and provide you with proper medical advice and treatment.
+        </p>
+    </div>
+
+    <div class="section-card no-print">
+        <h4 class="text-center mb-3"><i class="fas fa-info-circle me-2"></i>Analysis Details</h4>
+        <div class="details-grid">
+            <div class="detail-item">
+                <div class="detail-label">Analysis Date</div>
+                <div class="detail-value" id="analysisDate">--</div>
+            </div>
+            <div class="detail-item">
+                <div class="detail-label">Report ID</div>
+                <div class="detail-value" id="sessionIdDisplay">{{ session_id }}</div>
+            </div>
+            <div class="detail-item">
+                <div class="detail-label">Analysis Type</div>
+                <div class="detail-value" id="analysisMode">--</div>
+            </div>
+            <div class="detail-item">
+                <div class="detail-label">Processing Time</div>
+                <div class="detail-value" id="processingTime">--</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div style="height: 3rem;"></div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    document.addEventListener("DOMContentLoaded", async () => {
+        const sessionId = "{{ session_id }}";
+        if (!sessionId) {
+            alert("Error: No Session ID found.");
+            return;
+        }
+
+        try {
+            const response = await fetch(`/api/results/${sessionId}`);
+            if (!response.ok) {
+                throw new Error(`Network response was not ok: ${response.statusText}`);
+            }
+            const data = await response.json();
+
+            if (!data.success || !data.results) {
+                throw new Error(data.error || "Invalid data structure from server.");
+            }
+            const results = data.results;
+
+            // Helper Functions
+            const formatPercent = (val) => `${Math.round((val || 0) * 100)}%`;
+            
+            const getProbability = (analysisObject) => {
+                if (!analysisObject) return null;
+                const keysToCheck = ['cancer_probability', 'prediction_probability', 'final_probability', 'probability'];
+                for (const key of keysToCheck) {
+                    if (analysisObject[key] != null && typeof analysisObject[key] === 'number') {
+                        return analysisObject[key];
+                    }
+                }
+                return null;
+            };
+
+            // ========== UPDATE 1: Probability extraction logic ==========
+            const analysisMode = results.analysis_mode;
+            let finalProbability = 0;
+            let primaryAnalysisSource = null;
+
+            if (analysisMode === 'FUSION' && results.fusion_analysis) {
+                primaryAnalysisSource = results.fusion_analysis;
+            } else if (analysisMode === 'IMAGE_ONLY' && results.image_analysis) {
+                primaryAnalysisSource = results.image_analysis;
+            } else if (analysisMode === 'BLOOD_ONLY' && results.blood_analysis) {
+                primaryAnalysisSource = results.blood_analysis;
+            } else {
+                primaryAnalysisSource = results.fusion_analysis || results.image_analysis || results.blood_analysis;
+            }
+
+            finalProbability = getProbability(primaryAnalysisSource) || 0;
+
+            const riskPercentage = Math.round(finalProbability * 100);
+            const riskLevel = results.recommendations?.risk_level || "Unknown";
+
+            // Update Main Result Card
+            document.getElementById("mainPercentage").innerText = `${riskPercentage}%`;
+            
+            const statusEl = document.getElementById("mainResultStatus");
+            const explanationEl = document.getElementById("simpleExplanation");
+            
+            // ========== UPDATE 2: Risk level display logic ==========
+            const riskInfo = {
+                "Low": {
+                    className: "result-status low-risk",
+                    innerHTML: '<i class="fas fa-check-circle me-2"></i>Low Risk Detected',
+                    explanation: "Good news! The AI analysis suggests a <strong>low probability</strong> of cancer. However, you should still discuss these results with your doctor for confirmation and next steps."
+                },
+                "Moderate": {
+                    className: "result-status moderate-risk",
+                    innerHTML: '<i class="fas fa-exclamation-circle me-2"></i>Moderate Risk Detected',
+                    explanation: "The AI analysis detected <strong>moderate risk factors</strong>. This doesn't mean you have cancer, but your doctor will want to review these results carefully and may recommend additional tests."
+                },
+                "High": {
+                    className: "result-status high-risk",
+                    innerHTML: '<i class="fas fa-exclamation-triangle me-2"></i>High Risk Detected',
+                    explanation: "The AI analysis detected <strong>concerning patterns</strong> that need immediate medical attention. Please contact your doctor as soon as possible to discuss these results and plan next steps."
+                },
+                "default": {
+                    className: "result-status moderate-risk",
+                    innerHTML: '<i class="fas fa-question-circle me-2"></i>Results Available',
+                    explanation: "Your analysis is complete. Please review the details below and discuss with your healthcare provider."
+                }
+            };
+
+            const currentRisk = riskInfo[riskLevel] || riskInfo["default"];
+            statusEl.className = currentRisk.className;
+            statusEl.innerHTML = currentRisk.innerHTML;
+            explanationEl.innerHTML = currentRisk.explanation;
+
+            // Update Fusion Section
+            if (results.fusion_analysis && !results.fusion_analysis.error) {
+                document.getElementById("fusionSection").style.display = "block";
+                
+                const bloodProb = results.fusion_analysis?.blood_probability;
+                const imageProb = results.fusion_analysis?.image_probability;
+                const fusedProb = results.fusion_analysis?.final_probability;
+
+                document.getElementById("bloodProbability").innerText =
+                    bloodProb == null ? "N/A" : formatPercent(bloodProb);
+
+                document.getElementById("imageProbability").innerText =
+                    imageProb == null ? "N/A" : formatPercent(imageProb);
+
+                document.getElementById("fusionProbability").innerText =
+                    fusedProb == null ? "N/A" : formatPercent(fusedProb);
+
+                document.getElementById("bloodPrediction").innerText =
+                    results.fusion_analysis?.blood_prediction || "N/A";
+
+                document.getElementById("imagePrediction").innerText =
+                    results.fusion_analysis?.image_prediction || "N/A";
+
+                document.getElementById("fusionMethod").innerText =
+                    results.fusion_analysis?.fusion_method || "weighted_average";
+            }
+
+            // Update Image Visualization Section
+            if (results.image_analysis && !results.image_analysis.error) {
+                document.getElementById("visualizationSection").style.display = "block";
+                
+                // Display Grad-CAM
+                if (results.gradcam_visualization) {
+                    document.getElementById("gradcamContainer").innerHTML = 
+                        `<img src="${results.gradcam_visualization}" alt="AI Analysis Visualization">`;
+                } else {
+                    document.getElementById("gradcamContainer").innerHTML = 
+                        '<p class="text-muted text-center">Visualization not available for this sample.</p>';
+                }
+
+                // Tissue Classification
+                const predClass = results.image_analysis.prediction_results?.predicted_class || "Unknown";
+                const confidence = formatPercent(results.image_analysis.prediction_results?.confidence_3class);
+                document.getElementById("tissueClassification").innerHTML = 
+                    `The AI identified this tissue as <strong>${predClass}</strong>.`;
+
+                // Tissue Quality
+                const quality = results.image_analysis.tissue_analysis;
+                const qualityScore = formatPercent(quality?.image_quality_score);
+                const staining = quality?.staining_quality?.quality || 'Good';
+                document.getElementById("tissueQuality").innerHTML = 
+                    `Sample quality is <strong>${staining.toLowerCase()}</strong> with a quality score of <strong>${qualityScore}</strong>.`;
+
+                // AI Confidence
+                document.getElementById("aiConfidence").innerHTML = 
+                    `The AI is <strong>${confidence}</strong> confident in this classification based on the tissue patterns it detected.`;
+            }
+
+            // Update Blood Analysis Section
+            if (results.blood_analysis && !results.blood_analysis.error) {
+                document.getElementById("bloodSection").style.display = "block";
+                
+                // Blood Findings
+                const bloodFindingsEl = document.getElementById("bloodFindings");
+                const findings = results.blood_analysis.medical_interpretation?.clinical_notes || [];
+                if (findings.length > 0) {
+                    bloodFindingsEl.innerHTML = findings.map(note => 
+                        `<li style="margin-bottom: 0.5rem;"><i class="fas fa-check-circle text-success me-2"></i>${note}</li>`
+                    ).join("");
+                } else {
+                    bloodFindingsEl.innerHTML = '<li>No specific findings noted in blood markers.</li>';
+                }
+
+                // Abnormal Values
+                const abnormalEl = document.getElementById("abnormalValues");
+                const abnormalValues = results.blood_analysis.medical_interpretation?.abnormal_values || [];
+                if (abnormalValues.length > 0) {
+                    abnormalEl.innerHTML = abnormalValues.map(v => 
+                        `<div style="margin-bottom: 0.5rem; padding: 0.5rem; background: #fff3cd; border-radius: 5px;">
+                            <strong>${v.parameter.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())}:</strong> ${v.value} 
+                            <span class="badge bg-warning">${v.status}</span>
+                        </div>`
+                    ).join("");
+                } else {
+                    abnormalEl.innerHTML = '<p class="mb-0 text-success">All blood markers are within normal ranges.</p>';
+                }
+
+                // Feature Importance Chart
+                const features = results.blood_analysis.feature_importance?.top_features || [];
+                if (features.length > 0) {
+                    const ctx = document.getElementById('bloodFeatureChart').getContext('2d');
+                    new Chart(ctx, {
+                        type: 'bar',
+                        data: {
+                            labels: features.map(f => f.feature.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())),
+                            datasets: [{
+                                label: 'Impact on Risk',
+                                data: features.map(f => f.contribution),
+                                backgroundColor: features.map(f => 
+                                    f.contribution > 0 ? 'rgba(231, 76, 60, 0.7)' : 'rgba(39, 174, 96, 0.7)'
+                                ),
+                                borderColor: features.map(f => 
+                                    f.contribution > 0 ? 'rgba(231, 76, 60, 1)' : 'rgba(39, 174, 96, 1)'
+                                ),
+                                borderWidth: 2
+                            }]
+                        },
+                        options: { 
+                            indexAxis: 'y',
+                            responsive: true, 
+                            maintainAspectRatio: false, 
+                            plugins: { 
+                                legend: { display: false },
+                                tooltip: {
+                                    callbacks: {
+                                        label: function(context) {
+                                            const value = context.parsed.x;
+                                            return `${value > 0 ? 'Increases' : 'Decreases'} risk by ${Math.abs(value).toFixed(3)}`;
+                                        }
+                                    }
+                                }
+                            },
+                            scales: {
+                                x: {
+                                    title: {
+                                        display: true,
+                                        text: 'Contribution Score'
+                                    },
+                                    grid: {
+                                        color: 'rgba(0, 0, 0, 0.05)'
+                                    }
+                                },
+                                y: {
+                                    grid: {
+                                        display: false
+                                    }
+                                }
+                            }
+                        }
+                    });
+                }
+            }
+
+            // Update Next Steps
+            const recs = results.recommendations;
+            if (recs) {
+                document.getElementById("step1Title").innerText = "Consult Your Doctor";
+                document.getElementById("step1Desc").innerHTML = 
+                    recs.primary_recommendation || "Schedule an appointment with your healthcare provider to discuss these results.";
+
+                document.getElementById("followUpTimeline").innerHTML = 
+                    recs.follow_up_timeline || "Your doctor will advise you on the appropriate timeline for follow-up.";
+
+                const actionsEl = document.getElementById("additionalActions");
+                const actions = recs.additional_recommendations || [];
+                if (actions.length > 0) {
+                    actionsEl.innerHTML = actions.map(action => 
+                        `<li style="margin-bottom: 0.5rem;">${action}</li>`
+                    ).join("");
+                } else {
+                    actionsEl.innerHTML = '<li>Follow your doctor\'s guidance.</li>';
+                }
+
+                if (recs.specialist_referral) {
+                    document.getElementById("specialistReferral").style.display = "block";
+                }
+            }
+
+            // Update Details
+            document.getElementById("analysisDate").innerText = new Date(results.timestamp).toLocaleString();
+            document.getElementById("analysisMode").innerText = 
+                (results.analysis_mode?.toUpperCase() || "N/A").replace("_", " + ");
+            document.getElementById("processingTime").innerText = 
+                results.processing_time ? `${results.processing_time.toFixed(2)}s` : 'N/A';
+
+        } catch (err) {
+            console.error("Failed to load results:", err);
+            document.getElementById('mainResultStatus').className = "result-status moderate-risk";
+            document.getElementById('mainResultStatus').innerHTML = 
+                '<i class="fas fa-exclamation-circle me-2"></i>Error Loading Results';
+            document.getElementById('simpleExplanation').innerHTML = 
+                'We encountered an error loading your results. Please refresh the page or contact support.';
+            alert("An error occurred while loading the results. Please try again.");
+        }
+    });
+
+    function startNewAnalysis() {
+        window.location.href = "{{ url_for('upload_page') }}";
+    }
+</script>
+{% endblock %}
